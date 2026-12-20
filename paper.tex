@@ -1,0 +1,319 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{1D438E}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,pdftitle={An explicit saving in the cubic reset bound},pdfauthor={Tiago de Gaspari}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\rt}{\operatorname{rt}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\src}[1]{\href{https://github.com/ae-hackathons/reset-button/blob/main/Faster/#1.lean}{\texttt{#1.lean}}}
+\newcommand{\up}[1]{\href{https://github.com/ae-hackathons/reset-button/blob/main/Cerny/#1.lean}{\texttt{Cerny/#1.lean}}}
+\newcommand{\R}{\mathbb{R}}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries An explicit saving in the cubic reset bound\par}
+\vspace{7pt}
+{\large Three compression ranges for synchronizing automata\par}
+\vspace{12pt}
+Tiago de Gaspari\\
+{\small AI-assisted research note \quad 20 December 2026}
+\end{center}
+\begin{abstract}
+Gu proved that the worst reset threshold $R_n$ satisfies $\limsup R_n/n^3<1/8$.
+We make the gap in this statement explicit. For all sufficiently large $n$,
+$R_n\le (1/8-10^{-74000})n^3$. The proof builds on Gu's Lean formalization.
+We give a finite disjunction of three compression bounds. Near half rank,
+counting slow pairs across a cut gives just two classes of short images for the
+rank argument. Each alternative improves a whole interval of the compression sum.
+The starting size remains ineffective in this proof. The quadratic conjecture is open.
+\end{abstract}
+\section{The question}
+A complete deterministic automaton has a finite state set $Q$ of size $n$.
+Each input letter acts as a function $Q\to Q$. A word $w$ acts by successive
+application, written $q\mapsto qw$. For $S\subseteq Q$, write $Sw=\{qw:q\in S\}$.
+The machine is synchronizing if some $w$ maps $Q$ to a singleton. Its reset
+threshold $\rt$ is the least such length. Thus one fixed input works without
+observing the starting state. We take the maximum $R_n$ over synchronizing
+machines, allowing arbitrary finite alphabets. There are only $n^n$ distinct
+letter actions, so duplicate letters cannot affect this maximum.
+
+\v{C}ern\'y \cite{cerny} constructed examples with threshold $(n-1)^2$ and asked
+whether this always suffices. The gap between this quadratic lower bound and
+cubic upper bounds is large. Gu \cite{gu} proved a strict upper bound of $1/8$
+on the cubic coefficient, recorded as constant 106 in \cite{ledger}. We ask
+which specific positive amount can be subtracted.
+\begin{thm}\label{main}
+For all sufficiently large $n$, every synchronizing $n$-state machine admits a reset word of length at most
+\[
+                  (1/8-10^{-74000})n^3 .
+\]
+In particular $\limsup_{n\to\infty} R_n/n^3\le 1/8-10^{-74000}$.
+\end{thm}
+\noindent
+The contribution is quantitative. Gu already proved existence of a fixed positive
+saving. His stated theorem does not specify its size. There is no comparison
+here with the largest saving his methods might yield. The number above is far
+too small to predict a useful speedup. We give the details because extracting
+a uniform number requires controlling machines with very small positive defect.
+The proof is checked in Lean 4, including the inputs imported from \cite{lean}.
+\newpage
+\section{Three ways to shorten a reset}
+Write $D(t)=\max_{|w|\le t}(n-|Qw|)$ for the largest defect reached by time
+$t$. Put
+\[
+ J=85000,\quad K=160000,\quad I=10^9\,2^J,\quad
+ H=10^5(IJ+5)(2^K+1),\qquad f=(10^{12}H)^{-1}.
+\]
+These are fixed independently of the alphabet. Call a set hard through time
+$V$ if every word of length at most $V$ preserves its size. We round all time
+budgets down to integers.
+
+\begin{lem}[Three alternatives, \src{Windows}]\label{win}
+Suppose the machine is synchronizing and strongly connected, $n\ge 1000H^2$, and
+\begin{equation}\label{cond}
+ 1000H D(n)\le n \quad\text{or}\quad 1000 D(\fl{n^2/H})\ge 6n.
+\end{equation}
+At least one row of the following table holds for every set of the stated size.
+The word may depend on the set.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & Minimum size of $S$ & Maximum length to obtain $|Sw|<|S|$\\
+\midrule
+A & $0.4050n$ & $0.0900n^2$\\
+B & $0.4985n$ & $0.0005n^2$\\
+C & $0.2498n$ & $0.2492n^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lem}
+
+Suppose all three rows fail, with hard sets $A,B,S$ respectively. For distinct
+states call a pair quick at $t$ if a word of length at most $t$ merges it.
+Call all other distinct pairs slow. Let $W_t$ be the set of states in a quick
+pair at $t$ with a member of $A$. It is disjoint from $A$ up to time
+$V=\fl{.09n^2}$.
+
+\paragraph{Two growth intervals.}
+We first show $D(l)\ge .006n$ at $l=\fl{n^2/H}$. Otherwise the first inequality
+of \eqref{cond} holds. Gu's finite counting inequality
+(\texttt{round\_core}, \up{Sec21Asymp}) gives, when
+$n-1\le a$, $U,N>0$ and $U+2aN\le b\le V$,
+\[
+ |W_b\setminus W_a|\ \ge\ |A|-\frac{n^3}{UN}-\frac{3n^2D(a)}{2U}.
+\]
+Use $(a,b,U,N)=(l,V,\fl{.07n^2},500)$ first. Since $U\ge .069n^2$,
+the gain is at least $.240n$. Next use $(n,l,\fl{l/2},200H)$.
+Here $U\ge .4n^2/H$ and $U+400Hn\le l$ by the size hypothesis.
+The gain is at least $.385n$. The two differences are disjoint and avoid $A$.
+Their combined size with $A$ is at least $1.030n$, impossible. The integer
+version is \src{Growth}.
+
+\paragraph{A short image.}
+Apply Gu's \texttt{exists\_setup} (\up{Choose}) with $P=3n$, starting
+length $l$ and $K$ rounds. It yields an optimal word $v$ for a length budget
+$l\le L\le 2^K(l+P)$. Put $R=Qv$, $m=|R|=n-D(L)$ and $B_0=L+P$.
+The additional loss $e$ allowed by this setup is at most $n/K$.
+In particular $m-e\le |Ru|\le m$ for $|u|\le P$.
+\newpage
+\section{Counting slow pairs}
+The definition of $H$ and $n\ge 1000H^2$ give
+$10^4(IJ+5)B_0\le n^2$.
+Indeed $L+P\le(2^K+1)(l+3n)$ and $H(l+3n)\le 2n^2$.
+Hence $v$ preserves $B$ and $.4985n\le m\le .994n$.
+Set $t=\fl{.2491n^2}$ and $t'=\fl{.2492n^2}$. We have
+\[
+             t+2P+B_0+IJB_0+L\le t' .
+\]
+This leaves enough time for the finite slow-degree lemma of Gu (\up{Degree}).
+Write $k=|S|$. For each row below choose $d$ by rounding the indicated multiple
+of $n$ up, put $D_*=m-e-d$, and $M=m+e-D_*=d+2e$.
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Range of $m/n$ & $d$ before rounding & $M/n$ at most
+& $X/n$ at least & $(m-M)/n$ at least\\
+\midrule
+$[.4985,.515]$ & $.493n$  & $.49302$ & $.00657$ & $.00548$\\
+$(.515,.800]$ & $.497n$  & $.49702$ & $.00257$ & $.01798$\\
+$(.800,.994]$ & $.4994n$ & $.49942$ & $.00017$ & $.30058$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $X=2k-M-2^Jn/I$. In every row, $8e+2n/(J-1)<X$ and
+\[
+         4em+2nM/(J-1)< X(m-M).
+\]
+For the latter inequality divide by $n^2$ and use the upper endpoint for $m/n$,
+$e/n\le 1/160000$ and $2/(J-1)\le 1/42000$.
+Thus \texttt{slow\_degree} gives fewer than $D_*$ quick neighbours
+at $t+P$ for each vertex inside every short image $Y=Ru$, $|u|\le P$.
+Consequently it has at least $d$ slow neighbours there. See \src{Plateau}
+and \src{Quarter}.
+
+\paragraph{Keep the actual cut.}
+Let $F$ count slow pairs at time $t$ between $R$ and $Q\setminus R$, once each.
+Since $S$ is hard through $t'$, there are at least $t$ quick unordered pairs at $t$.
+Indeed a shortest merging path for a hard pair visits pairs of every remaining
+distance from $t$ to $1$. Every state belongs to a short image by strong
+connectivity. Every state in $R$ has $d$ or more slow neighbours in $R$ itself,
+so we can add its outside slow neighbours separately. Summing degrees gives
+\begin{equation}\label{cut}
+                   2t+nd+F\le n(n-1).
+\end{equation}
+In the last two rows write $x=(n-m)/n$. Each outside vertex has at most
+$nx-1$ outside neighbours. Thus $F\ge nx(d+1-nx)$.
+For the middle row, $.2\le x\le .485$, and
+$.498+.497+x(.497-x)>1$. For the last row, $.006\le x\le .2$, and
+$.498+.4994+x(.4994-x)>1$. Both follow by checking endpoints of a concave
+quadratic. As $2t\ge .498n^2$, both contradict \eqref{cut}.
+\newpage
+\section{Why two classes suffice near half rank}
+We now finish the first row of the degree table. By \eqref{cut},
+$F\le .010n^2$. If a short image $Y$ has at least $.05n$ vertices on each
+side of the cut, the smaller part has at most $.2575n$ vertices. Each
+vertex there has at least $(.493-.2575)n$ slow neighbours across the cut
+inside $Y$. These count distinct crossing pairs, so
+\[
+            F\ge .05(.493-.2575)n^2>.010n^2.
+\]
+We may therefore classify every short image according to its majority side.
+Each has fewer than $.05n$ points on the other side. Two images $X,Y$ in
+one class have union of size at most $(.515+.10)n$, since either side has
+size at most $.515n$. As $|X|\ge .494n$, we get $|Y\setminus X|\le .122n$.
+This uses only the size of the cut and the internal degrees. The two ingredients
+are proved in \src{Cut} and \src{Sides}.
+
+Put $b=\fl{.370n}$ and $z=\fl{.122n}$. All but at most $z$ vertices of $Y$
+are in $X$ and hence have at least $d\ge b$ slow neighbours there at $t+P$.
+Also $b+z+e+D_*\le m$, $b-e\ge .365n$, $2n<P$, and $D_*\le .023n$.
+Gu's closure and rank count (\texttt{sec45\_count}, \up{Section45})
+now applies with two classes and exception budget $z$. It gives
+\[
+  2t\le 2\binom{n-(b-e)}{2}+2nD_*
+       \le (.635^2+.046)n^2 < .497n^2 ,
+\]
+a contradiction. This proves Lemma~\ref{win}. The formal argument is
+\src{HalfCut}. The use of two classes is important because the last term in
+the rank estimate grows with their number.
+
+\section{From one range to a cubic saving}
+Let $\lambda_r$ be the shortest length attaining defect at least $r$.
+Thus $\lambda_{n-1}=\rt$. A step is $\lambda_{r+1}-\lambda_r$.
+If positive, an optimal word for $\lambda_r$ leaves exactly $n-r$ states.
+A word compressing this set gives an upper bound on the step. A zero step
+already meets every nonnegative bound.
+
+Gu proves the asymptotic estimates below in four Lean modules
+(\up{SetupSeq}, \up{Sum18}, \up{FirstHalf} and \up{Final18}).
+Consider a sequence of strongly connected synchronizing machines with
+$n\to\infty$. Start Gu's setup sequence with budget $n=o(n^2)$. It selects
+optimal words of budgets $L_n\ge n$, $L_n=o(n^2)$, with defects $C_n=D(L_n)$.
+Here the budgets are separate from the finite $L$ of Lemma~\ref{win}.
+Take a limiting value $c$ of $C_n/n$ along the ultrafilter in the construction.
+The estimates below hold along this same filter.
+\newpage
+For $r\ge C_n$ and $s=(n-r)/n$ bounded away from zero,
+the step divided by $n^2$ is at most $g_c(s)+o(1)$ uniformly, where
+\[
+g_c(s)=
+\begin{cases}
+1/2-s-c\max(2s-c,0)/2,&s<(1-c)/2,\\
+c^2/2,&s\ge(1-c)/2 .
+\end{cases}
+\]
+The remaining small sizes cost at most $n^2/2$ per step. The initial cost
+$\lambda_{C_n}\le L_n$ is negligible. Summation therefore bounds the
+normalized reset length by $\mathcal I(c)+o(1)$, where
+\[
+ \mathcal I(c)=\int_0^{1-c}g_c(s)\,ds
+ =\frac{1-c^2}{8}-\frac{c\max(1-2c,0)^2}{8}+\frac{(1-c)c^2}{4}.
+\]
+For $c<1/2$, Shitov's first-half estimate as used by Gu also gives
+$\mathcal M(c)+o(1)$ with
+$\mathcal M(c)=(1/2-c)^2/4+\int_0^{1/2}g_c(s)\,ds$.
+
+\paragraph{Away from the endpoints.}
+Write $\eta=10^{-10}$. The following three expressions for the saving are
+at least $4f$ on their respective ranges (\src{Outer}).
+\begin{align*}
+ 1/8-\mathcal I(c)&=c(1-2c)(1-3c)/8
+                  &&(10^5 f\le c\le .32),\\
+ 1/8-\mathcal M(c)&=(1/2-c)(-c^2+2c-1/2)/4
+                  &&(.32\le c\le 1/2-\eta),\\
+ 1/8-\mathcal I(c)&=c^2(2c-1)/8
+                  &&(1/2+\eta\le c\le 1).
+\end{align*}
+Indeed on the first interval the last two factors are at least $.36$ and
+$.04$. On the second the quadratic factor is at least $.03$. On the third
+$c^2\ge 1/4$. Recall that $f\le 10^{-18}$.
+
+\paragraph{The two remaining ranges.}
+Suppose $c\le 10^5 f$ or $|c-1/2|\le\eta$. In the former case
+$c<1/(1000H)$ and $D(n)\le C_n$, so eventually the first condition in
+\eqref{cond} holds. In the latter case $C_n\ge .006n$ eventually and
+$L_n\le n^2/H$ eventually since $H$ is fixed.
+The second condition holds. Apply Lemma~\ref{win} to each such machine.
+The successful row may vary with the machine.
+
+For a row with size fraction $a$ and budget fraction $p$, use just
+$a<s<a+.0001$. In both ranges of $c$ we have
+\[
+                       g_c(s)\ge p+1/2000 .
+\]
+For tiny $c$ use $g_c(s)\ge 1/2-s-c$. Near $1/2$ rows A and B are in
+the constant branch, while row C has $2s<c$ in the first branch.
+The interval contains at least $n/20000$ steps for large $n$, all with
+$r\ge C_n$. Each saves at least $n^2/2000$ against the bound $g_c(s)n^2$.
+\newpage
+Thus the normalized cost is at most
+\[
+       \mathcal I(c)-1/40000000+o(1)
+            \le 1/8+\eta-1/40000000+o(1).
+\]
+The last inequality follows from the integral formula in the two ranges.
+In \src{Save} we take precisely the integer indices in
+$[n-\fl{(a+.0001)n}+1,n-\fl{an})$ and charge the saving before summing.
+In \src{Edge} we use $\eta$ for both the step tolerance and the cutoff of
+small sizes. The finite summation errors are bounded by
+$\eta n^3+(\eta n+1)n^2/2$, with a further integral endpoint error of
+at most $\eta n^3/2$. These leave ample room for the claimed gap.
+
+\paragraph{Conclusion of Theorem~\ref{main}.}
+If the strongly connected bound with coefficient $1/8-2f$ failed for
+arbitrarily large sizes, select a counterexample of size at least $k$ for
+each $k$. Gu's construction along a free ultrafilter gives a $c$ in one
+of the ranges above. Each yields a strict contradiction. There is therefore
+a threshold $N_0$ for this coefficient. For a general synchronizing machine,
+Gu's terminal-component reduction (\up{General}) gives a word of length at most
+\[
+             (1/8-2f)n^3+n^2+N_0^3 .
+\]
+The overhead is at most $fn^3$ for all sufficiently large $n$.
+Integer comparison gives $10^{12}H\le 10^{74000}$, so $f\ge10^{-74000}$.
+This proves the result. \hfill$\square$
+
+\section*{Verification and scope}
+\href{https://github.com/ae-hackathons/reset-button}{The repository} includes
+the imported Lean modules and the extension. Run \texttt{bash verify.sh}.
+The statements \texttt{decimal\_reset} and \texttt{decimal\_bound} in
+\src{Decimal} concern individual machines and the limsup, respectively.
+The number comparison uses kernel reduction. The proof gives an explicit
+coefficient but only an existential threshold. The interactive search is
+independent of the formal argument. AI assistance was used for research,
+proof development, formalization and exposition. Independent review of
+novelty and the correspondence between the text and the formalization is welcome.
+
+\begin{thebibliography}{9}\small
+\bibitem{cerny} J. \v{C}ern\'y. Pozn\'amka k homog\'ennym experimentom s kone\v{c}n\'ymi
+automatmi. \emph{Mat.-Fyz. \v{C}asopis Slovensk. Akad. Vied} 14 (1964), 208--216.
+\bibitem{gu} Q. (Alex) Gu. \href{https://github.com/FireflySentinel/wp-open-math-problem-llm-experiment/blob/8de96b397df3a1233734d6718872470f262b1a76/cerny-conjecture/paper/cerny-below-one-eighth.pdf}{Reset thresholds of synchronizing automata are at most $(1/8-\delta)n^3$}.
+\href{https://doi.org/10.5281/zenodo.25196201}{Zenodo, December 2026}.
+\bibitem{lean} Q. (Alex) Gu. \href{https://github.com/FireflySentinel/wp-open-math-problem-llm-experiment/tree/09e46014c5e1c9388ea591b0a5da7dc595f62f40/cerny-conjecture/lean}{Lean formalization}, revision \texttt{09e4601}, Apache 2.0.
+\bibitem{ledger} \href{https://teorth.github.io/optimizationproblems/constants/106a.html}{Optimization problems, constant 106, \v{C}ern\'y reset threshold constant}. Consulted 20 December 2026.
+\end{thebibliography}
+\end{document}

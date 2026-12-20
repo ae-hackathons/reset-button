@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Reset Button · A bound for Černý’s problem</title>
+<meta property="og:image" content="https://ae-hackathons.github.io/reset-button/cover.png">
+<meta name="description" content="Find one sequence that resets a machine from any start. Explore a Lean proof giving an explicit gap below one eighth for the cubic reset bound.">
+<link rel="stylesheet" href="style.css"></head><body><main>
+<header><b>TIAGO DE GASPARI &nbsp; / &nbsp; AI MATH HACKATHON</b><nav><a href="paper.pdf">Paper</a><a href="talk.pdf">Slides</a><a href="https://github.com/ae-hackathons/reset-button">GitHub ↗</a></nav></header>
+<section class="hero"><h1>The Reset Button</h1><p>You can press two buttons, but you can’t see the starting state.<br> Can you bring every possible start to the same place?</p></section>
+<section class="lab">
+<div id="board"><div class="bar"><b id="model">ČERNÝ MACHINE</b><span id="live" aria-live="polite"></span></div>
+<svg viewBox="0 0 500 360" role="img" aria-label="Machine with states arranged clockwise"></svg>
+<div id="status">All starts are possible</div></div>
+<article><div class="row"><label for="size">Number of states</label><select id="size"></select></div>
+<p class="key">A filled circle is a possible current state. Each press moves all of them at once.</p>
+<div class="acts"><button id="a"><strong>A</strong> Move one step clockwise</button><button id="b"><strong>B</strong> <span id="rule"></span></button></div>
+<div class="row"><b id="count">0 PRESSES</b><div><button class="text" id="back">Undo</button><button class="text" id="clear">Start over</button></div></div>
+<div id="word"></div>
+<div class="solve"><button id="run">Play shortest reset</button><button id="step">Next step</button></div><div id="best"></div>
+</article></section>
+<section class="reading"><h2>How long can a reset take?</h2>
+<p>Each input gives a fixed next state for every current state. If a single sequence can erase all uncertainty, the machine is called <em>synchronizing</em>. In 1964, Černý proposed that <strong>(n − 1)²</strong> presses always suffice for n states. That question remains open.</p>
+<p>The machine above is his classic example. The demo searches sets of possible states in order of increasing distance, so the first singleton it reaches gives a shortest reset. For this family, the answer reaches the proposed limit. Other machines can have completely different buttons.</p>
+<h2>What we proved</h2>
+<p>Gu proved in 2026 that for sufficiently large n the worst reset length is bounded by a constant strictly below ⅛ times n³. We give an explicit value that works for every such machine, even with an arbitrary number of buttons.</p>
+<div class="math">Reset length ≤ (⅛ − 10<sup>−74,000</sup>) n³</div>
+<p>This is a small theoretical advance. The first nonzero digit of the guaranteed saving is 74,000 decimal places out. The proof gives no usable starting size and does not establish a quadratic bound.</p>
+<h2>Where the saving comes from</h2>
+<p>Track how many states are still possible. We prove that in the difficult cases at least one of three ranges lets us shrink this set faster than the earlier estimate. A counting argument keeps the same machine from being slow in all three ranges.</p>
+<details><summary>See the three compression guarantees</summary><p>For a strongly connected synchronizing machine under the size and defect conditions in <a href="https://github.com/ae-hackathons/reset-button/blob/main/Faster/Windows.lean">window_choice</a>, one whole row must work. Every possible set at or above that size can lose at least one state within the stated budget. The input sequence may depend on the set.</p>
+<table><thead><tr><th>Starting size at least</th><th>Presses at most</th></tr></thead><tbody><tr><td>40.50% of n</td><td>0.0900 n²</td></tr><tr><td>49.85% of n</td><td>0.0005 n²</td></tr><tr><td>24.98% of n</td><td>0.2492 n²</td></tr></tbody></table></details>
+<p><a href="paper.pdf">Read the proof</a> · <a href="talk.pdf">Presentation</a> · <a href="lean-proof.zip">Lean sources</a> · <a href="verification.txt">Verification log</a></p>
+<footer>Based on <a href="https://doi.org/10.5281/zenodo.25196201">Qiyuan (Alex) Gu’s paper</a> and <a href="https://github.com/FireflySentinel/wp-open-math-problem-llm-experiment/tree/09e46014c5e1c9388ea591b0a5da7dc595f62f40/cerny-conjecture/lean">Lean library</a>. See also <a href="https://teorth.github.io/optimizationproblems/constants/106a.html">constant 106</a>. AI-assisted research draft. Priority is unconfirmed.</footer></section></main>
+<script src="machine.js"></script><script src="app.js"></script></body></html>

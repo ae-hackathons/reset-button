@@ -1,0 +1,32 @@
+Lean (version 4.35.0-rc4, arm64-apple-darwin24.6.0, commit c29b6dda4f7c20e3eeaa717c4e565663c5cfa364, Release)
+Build completed successfully (9065 jobs).
+def Cerny.Faster.saving : ℝ :=
+chosen.fee
+def Cerny.Faster.chosen : Scale :=
+makeScale 85000 160000 chosen._proof_1 chosen._proof_2
+def Cerny.Faster.makeScale : (j k : ℕ) → 85000 ≤ j → 160000 ≤ k → Scale :=
+fun j k hj hk =>
+  let i := 1000000000 * 2 ^ j;
+  { J := j, I := i, K := k, H := 100000 * (i * j + 5) * (2 ^ k + 1), hj := hj, hi := ⋯, hk := hk, hh := ⋯ }
+def Cerny.Faster.Scale.fee : Scale → ℝ :=
+fun b => 1 / (1000000000000 * ↑b.H)
+'Cerny.Faster.window_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Faster.save' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Faster.saving_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Faster.reset_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Faster.explicit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cerny.Faster.reset_bound.{u} :
+  ∃ N,
+    ∀ (Q : Type) [inst : Fintype Q] [DecidableEq Q] (α : Type u) (δ : Q → α → Q),
+      Cerny.Synchronizing δ →
+        N ≤ Fintype.card Q → ∃ w, Cerny.IsReset δ w ∧ ↑w.length ≤ (1 / 8 - saving) * ↑(Fintype.card Q) ^ 3
+Cerny.Faster.explicit_bound : Filter.limsup (fun n => ↑(Cerny.Rmax n) / ↑n ^ 3) Filter.atTop ≤ 1 / 8 - saving
+'Cerny.Faster.decimal_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Faster.decimal_reset' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cerny.Faster.decimal_bound : Filter.limsup (fun n => ↑(Cerny.Rmax n) / ↑n ^ 3) Filter.atTop ≤ 1 / 8 - 1 / 10 ^ 74000
+Cerny.Faster.decimal_reset.{u} :
+  ∃ N,
+    ∀ (Q : Type) [inst : Fintype Q] [DecidableEq Q] (α : Type u) (δ : Q → α → Q),
+      Cerny.Synchronizing δ →
+        N ≤ Fintype.card Q → ∃ w, Cerny.IsReset δ w ∧ ↑w.length ≤ (1 / 8 - 1 / 10 ^ 74000) * ↑(Fintype.card Q) ^ 3
+Passed. All seven declarations use only the three listed standard axioms.
