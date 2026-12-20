@@ -1,5 +1,11 @@
 # The Reset Button
 
+> **Indago verification**
+>
+> The stable Lean 4.35.0 build passed. Indago’s local checker reported 294 theorems and no rejections, but printed internal errors. Hosted verification remains pending.
+>
+> [Verification details](INDAGO.md) · [Stable build package](indago-stable.zip)
+
 One sequence must take every starting state to the same destination. For a machine with n states, how many presses might we need?
 
 [Try the demo](https://ae-hackathons.github.io/reset-button/) · [Read the paper](paper.pdf) · [Public slides](talk.pdf) · [PowerPoint](talk.pptx) · [Lean proof](lean-proof.zip)
