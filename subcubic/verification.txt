@@ -1,0 +1,48 @@
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Build completed successfully (9089 jobs).
+'Cerny.Bridge.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.reset_or_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.obstruction_to_subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.cover_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.finite_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.letter_subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cerny.Bridge.obstruction_to_subcubic.{w} (A : Cerny.AutSeq) (big : Filter.Tendsto A.n Filter.atTop Filter.atTop)
+  (fail : ¬Filter.Tendsto (fun m => ↑(Cerny.rt (A.δ m)) / ↑(A.n m) ^ 3) Filter.atTop (nhds 0)) :
+  ∃ k ≥ 1, ∃ i ≥ 8 * k, ∀ (h : ℕ), 1 ≤ h → ∃ᶠ (m : ℕ) in Filter.atTop, ¬Short (A.δ m) k ∧ Thin A (8 * k) i h m
+Cerny.Bridge.subcubic.{w} (A : Cerny.AutSeq) (big : Filter.Tendsto A.n Filter.atTop Filter.atTop) (p : ℕ) (hp : 1 ≤ p)
+  (stable : Stable A p) : Filter.Tendsto (fun m => ↑(Cerny.rt (A.δ m)) / ↑(A.n m) ^ 3) Filter.atTop (nhds 0)
+Cerny.Bridge.letter_subcubic.{w} (A : Cerny.AutSeq) (big : Filter.Tendsto A.n Filter.atTop Filter.atTop) (p : ℕ)
+  (hp : 1 ≤ p) (stable : ∀ (h : ℕ), 1 ≤ h → ∃ g ≥ h, ∀ᶠ (m : ℕ) in Filter.atTop, Letters (A.δ m) p (time (A.n m) g) h) :
+  Filter.Tendsto (fun m => ↑(Cerny.rt (A.δ m)) / ↑(A.n m) ^ 3) Filter.atTop (nhds 0)
+'Cerny.Bridge.spread_subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.global_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cerny.Bridge.spread_subcubic.{w} (A : Cerny.AutSeq) (big : Filter.Tendsto A.n Filter.atTop Filter.atTop)
+  (spread : PairSpread A) : Filter.Tendsto (fun m => ↑(Cerny.rt (A.δ m)) / ↑(A.n m) ^ 3) Filter.atTop (nhds 0)
+def Cerny.Bridge.Universal : Prop :=
+Filter.Tendsto (fun n => ↑(Cerny.Rmax n) / ↑n ^ 3) Filter.atTop (nhds 0)
+Cerny.Bridge.global_obstruction (fail : ¬Universal) :
+  ∃ A k i,
+    Filter.Tendsto A.n Filter.atTop Filter.atTop ∧
+      1 ≤ k ∧
+        8 * k ≤ i ∧ (∀ (m : ℕ), ¬Short (A.δ m) k) ∧ ∀ (h : ℕ), 1 ≤ h → ∃ᶠ (m : ℕ) in Filter.atTop, Thin A (8 * k) i h m
+'Cerny.Bridge.global_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Cerny.Bridge.Escape.{u_1, u_2} : {Q : Type u_1} →
+  {α : Type u_2} → [Fintype Q] → [DecidableEq Q] → (Q → α → Q) → ℕ → ℕ → ℕ → Prop :=
+fun {Q} {α} [Fintype Q] [DecidableEq Q] δ k i h =>
+  have n := Fintype.card Q;
+  have s := time n (2 * i);
+  ∃ v,
+    v.length ≤ time n h ∧
+      ∀ (u : List α),
+        u.length ≤ s →
+          have X := Cerny.img δ Finset.univ (v ++ u);
+          h * (Cerny.Bridge.spectrum δ X s).card < s ∧
+            ∀ d ∈ Finset.Icc 1 s, ∃ z, n ≤ k * (Cerny.img δ X z).card ∧ ExactTime δ (Cerny.img δ X z) d
+Cerny.Bridge.global_escape (fail : ¬Universal) :
+  ∃ A k i,
+    Filter.Tendsto A.n Filter.atTop Filter.atTop ∧
+      1 ≤ k ∧
+        8 * k ≤ i ∧
+          (∀ (m : ℕ), ¬Short (A.δ m) k) ∧ ∀ (h : ℕ), 1 ≤ h → ∃ᶠ (m : ℕ) in Filter.atTop, Escape (A.δ m) (8 * k) i h
+Passed. All ten declarations use only the three listed standard axioms.

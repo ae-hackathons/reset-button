@@ -1,0 +1,14 @@
+ 3 global  n= 6  letters=  8  reset= 3  full-site images= 2
+ 3 free    n= 6  letters= 28  reset= 3  full-site images= 8
+ 3 rare    n= 6  letters= 25  reset= 3  full-site images= 7
+ 4 global  n= 8  letters= 10  reset= 6  full-site images= 2
+ 4 free    n= 8  letters= 72  reset= 6  full-site images=16
+ 4 rare    n= 8  letters= 51  reset= 6  full-site images=11
+ 5 global  n=10  letters= 12  reset=10  full-site images= 2
+ 5 free    n=10  letters=176  reset=10  full-site images=32
+ 5 rare    n=10  letters= 91  reset=10  full-site images=16
+ 6 global  n=12  letters= 14  reset=15  full-site images= 2
+ 6 free    n=12  letters=416  reset=15  full-site images=64
+ 6 rare    n=12  letters=148  reset=15  full-site images=22
+Four states, unordered distinct letter pairs, labelled states
+strongly connected synchronizing machines, images, degree checks, max reset: [9324, 62964, 1058400, 9]

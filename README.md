@@ -22,6 +22,14 @@ This is a quantitative refinement of [Qiyuan (Alex) Gu’s strict inequality](ht
 
 See [the two formal statements](Faster/Decimal.lean), [verification log](verification.txt), [prior work and limitations](REVIEW.md) and [upstream attribution](UPSTREAM.md). Independent review of novelty is welcome.
 
+## Can we beat cubic growth?
+
+The [follow-up](subcubic/README.md) proves that reset time divided by n³ tends to zero for two classes of strongly connected machines. One condition controls how many images cover future possibilities. The other controls how often pairs appear together. We also prove what would have to happen if the general subcubic bound fails. **The unrestricted case remains open in this work.**
+
+[Proof walkthrough](subcubic/PROOF.md) · [Limits and examples](subcubic/EXAMPLES.md) · [Lean 4.35.0 package](subcubic.zip) · [Verification log](subcubic/verification.txt)
+
+The follow-up is a separate Lean project. Run its verification script from the subcubic directory. The paper and slides cover the original coefficient bound.
+
 ## How the proof works
 
 Suppose there were arbitrarily large machines beating our bound. Track the fewest presses needed to rule out each successive number of states. The differences between consecutive costs add up to the shortest reset length. We show the earlier estimate has slack over a whole range of these differences.
