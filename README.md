@@ -24,7 +24,9 @@ See [the two formal statements](Faster/Decimal.lean), [verification log](verific
 
 ## Can we beat cubic growth?
 
-The [follow-up](subcubic/README.md) proves that reset time divided by n³ tends to zero for two classes of strongly connected machines. One condition controls how many images cover future possibilities. The other controls how often pairs appear together. We also prove what would have to happen if the general subcubic bound fails. **The unrestricted case remains open in this work.**
+The [follow-up](subcubic/README.md) proves that reset time divided by n³ tends to zero for three classes of strongly connected machines. The conditions concern coverage of future images, joint appearance of pairs, and how many input sequences suffice to merge almost all pairs between them.
+
+A [new obstruction theorem](subcubic/ROUTES.md) shows that in a hypothetical slow family one fixed pair would have to remain attainable across linearly many set sizes even after an adversary chooses a short input. A [five-state counterexample](subcubic/Faster/Separate.lean) shows why two routes to the same pair cannot always be combined. **The unrestricted case remains open in this work.**
 
 [Proof walkthrough](subcubic/PROOF.md) · [Limits and examples](subcubic/EXAMPLES.md) · [Lean 4.35.0 package](subcubic.zip) · [Verification log](subcubic/verification.txt)
 

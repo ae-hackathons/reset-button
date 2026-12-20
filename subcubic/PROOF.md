@@ -65,3 +65,5 @@ A shortest compressing word for a hard set marks a pair that merges at its end. 
 For any short u, each distinct minimum time in [1,s] inside X = Qvu requires a different ordered quick pair. At tolerance 4ih the count is therefore less than s/h. Meanwhile Avu is still hard through s and of its original size. Following a shortest compression from Avu realizes every d in [1,s] in some later Xz of at least that size. See [global_escape](Faster/Levels.lean).
 
 A general argument would need to rule out this behavior on slow machines, or bypass it. A promising sufficient statement would force one short continuation to realize a positive fraction of the times that are individually accessible later at large rank. Each later word can depend on the time. Counting the union gives no such single continuation. [The rare-pattern example](EXAMPLES.md) rules out the simpler idea of proving frequent joint appearance for all co-occurring pairs from connectivity alone.
+
+[Continue to the shared-pair argument, a third sufficient condition and the remaining gap.](ROUTES.md)

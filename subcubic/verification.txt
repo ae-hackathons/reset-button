@@ -1,5 +1,5 @@
 Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
-Build completed successfully (9089 jobs).
+Build completed successfully (9096 jobs).
 'Cerny.Bridge.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cerny.Bridge.reset_or_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Cerny.Bridge.obstruction_to_subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -45,4 +45,75 @@ Cerny.Bridge.global_escape (fail : ¬Universal) :
       1 ≤ k ∧
         8 * k ≤ i ∧
           (∀ (m : ℕ), ¬Short (A.δ m) k) ∧ ∀ (h : ℕ), 1 ≤ h → ∃ᶠ (m : ℕ) in Filter.atTop, Escape (A.δ m) (8 * k) i h
-Passed. All ten declarations use only the three listed standard axioms.
+'Cerny.Bridge.many_ranks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.find_gate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.persistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.global_lock' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cerny.Bridge.many_ranks.{u_1, u_2} {Q : Type u_1} {α : Type u_2} [Fintype Q] [DecidableEq Q] {δ : Q → α → Q} {k : ℕ}
+  (_hk : 1 ≤ k) (sy : Cerny.Synchronizing δ) (bad : ¬Short δ k) :
+  Fintype.card Q < k * (ranks δ (time (Fintype.card Q) (2 * k))).card
+def Cerny.Bridge.Toll.{u_1, u_2} : {Q : Type u_1} →
+  {α : Type u_2} → [DecidableEq Q] → (Q → α → Q) → ℕ → Finset Q → Prop :=
+fun {Q} {α} [DecidableEq Q] δ T S =>
+  ∀ (w : List α), (Cerny.img δ S w).card < S.card → T * (S.card - (Cerny.img δ S w).card) < w.length
+def Cerny.Bridge.Via.{u_1, u_2} : {Q : Type u_1} →
+  {α : Type u_2} → [Fintype Q] → [DecidableEq Q] → (Q → α → Q) → ℕ → ℕ → ℕ → Q × Q → List α → Prop :=
+fun {Q} {α} [Fintype Q] [DecidableEq Q] δ T d r e w =>
+  ∃ a z,
+    (Cerny.img δ Finset.univ a).card = r ∧
+      Toll δ T (Cerny.img δ Finset.univ a) ∧
+        (w ++ z).length + d ≤ 2 * Fintype.card Q ^ 2 ∧
+          have Y := Cerny.img δ (Cerny.img δ Finset.univ a) (w ++ z);
+          Y.card = r ∧ Hard δ Y (d - 1) ∧ e.1 ∈ Y ∧ e.2 ∈ Y
+def Cerny.Bridge.Lock.{u_1, u_2} : {Q : Type u_1} →
+  {α : Type u_2} → [Fintype Q] → [DecidableEq Q] → (Q → α → Q) → ℕ → ℕ → ℕ → Prop :=
+fun {Q} {α} [Fintype Q] [DecidableEq Q] δ k i h =>
+  have n := Fintype.card Q;
+  have s := time n (2 * i);
+  have L := time n (64 * i ^ 2);
+  have T := time n (2 * k);
+  ∃ v,
+    v.length ≤ time n h ∧
+      h * (Cerny.Bridge.spectrum δ (Cerny.img δ Finset.univ v) s).card < s ∧
+        ∃ d ∈ Finset.Icc (s / 2 + 1) s,
+          d ∉ Cerny.Bridge.spectrum δ (Cerny.img δ Finset.univ v) s ∧
+            (gates δ d).card ≤ 16 * i ∧
+              ∃ e ∈ gates δ d,
+                ∃ p, p.length ≤ s ∧ ∀ (u : List α), u.length ≤ L → n < 16 * i * k * (support δ T d e (p ++ u ++ v)).card
+Cerny.Bridge.global_lock (fail : ¬Universal) :
+  ∃ A k i,
+    Filter.Tendsto A.n Filter.atTop Filter.atTop ∧
+      1 ≤ k ∧
+        8 * k ≤ i ∧
+          (∀ (m : ℕ), ¬Short (A.δ m) k) ∧ ∀ (h : ℕ), 64 * i ^ 2 ≤ h → ∃ᶠ (m : ℕ) in Filter.atTop, Lock (A.δ m) k i h
+'Cerny.Bridge.few_kills' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.bundle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cerny.Bridge.bundle_subcubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Cerny.Bridge.Bundle.{u_1, u_2} : {Q : Type u_1} → {α : Type u_2} → [Fintype Q] → (Q → α → Q) → ℕ → Prop :=
+fun {Q} {α} [Fintype Q] δ b =>
+  ∃ W,
+    (∀ w ∈ W, w.length ≤ Fintype.card Q ^ 2) ∧
+      b * W.card ≤ Fintype.card Q ^ 2 ∧
+        ∃ B,
+          b * B.card ≤ Fintype.card Q ^ 2 ∧ ∀ (x y : Q), x ≠ y → (x, y) ∉ B → ∃ w ∈ W, Cerny.run δ x w = Cerny.run δ y w
+Cerny.Bridge.bundle_bound.{u_1, u_2} {Q : Type u_1} {α : Type u_2} [Fintype Q] [DecidableEq Q] {δ : Q → α → Q} {k : ℕ}
+  (hk : 1 ≤ k) (nb : 2 * k ≤ Fintype.card Q) (sy : Cerny.Synchronizing δ)
+  (bundle : Bundle δ (2 * k ^ 2 * ((8 * k) ^ 2 + 1))) : Short δ k
+Cerny.Bridge.bundle_subcubic (A : Cerny.AutSeq) (big : Filter.Tendsto A.n Filter.atTop Filter.atTop)
+  (cover : ∀ (b : ℕ), ∀ᶠ (m : ℕ) in Filter.atTop, Bundle (A.δ m) b) :
+  Filter.Tendsto (fun m => ↑(Cerny.rt (A.δ m)) / ↑(A.n m) ^ 3) Filter.atTop (nhds 0)
+'Cerny.Bridge.Separation.no_common_route' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cerny.Bridge.Separation.no_common_route :
+  Cerny.StronglyConnected Separation.δ ∧
+    Cerny.Synchronizing Separation.δ ∧
+      (∃ w, Cerny.img Separation.δ Finset.univ w = Separation.X) ∧
+        (∃ w, Cerny.img Separation.δ Finset.univ w = Separation.Y) ∧
+          Toll Separation.δ 2 Separation.X ∧
+            Toll Separation.δ 2 Separation.Y ∧
+              (0, 4) ∈ gates Separation.δ 1 ∧
+                Route Separation.δ 1 (0, 4) Separation.X ∧
+                  Route Separation.δ 1 (0, 4) Separation.Y ∧
+                    ¬∃ w,
+                        (Cerny.img Separation.δ Separation.Y w).card = Finset.card Separation.Y ∧
+                          0 ∈ Cerny.img Separation.δ Separation.X w ∧ 4 ∈ Cerny.img Separation.δ Separation.X w
+Passed. All eighteen declarations use only the three listed standard axioms.
